@@ -1,10 +1,3 @@
-# Execution: 
-# powershell.exe ValidateHash.ps1 -Path "Path to file" -Algorithm "Algorithm" -ExpectedHash "Given hash"
-
-# TODO:
-# Add help page --> option --help     --> alias -h
-# Add version   --> option --version  --> alias -v
-
 <#
 .SYNOPSIS
 Takes a source path, and a source hash as arguments and checks if both are equal. 
@@ -18,7 +11,6 @@ Get-HashValidation -SourcePath .\testdata.txt -Algorithm md5 -SourceHash 471CCBD
 #>
 
 
-
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true, HelpMessage = "Enter path to source file")]
@@ -29,30 +21,27 @@ param(
     [String]$SourceHash 
 )
 
-
 # Font threepoint --> http://www.network-science.de/ascii/
-function Title() {
-    "
+$Caption = @'
 \  / _ |. _| _ _|_ _   |_| _  _|_ 
  \/ (_|||(_|(_| | (/_  | |(_|_\| |
                               v0.5
-"
-}
+'@
 
 # Returns object type
-$FileHash = Get-FileHash $Path -Algorithm $Algorithm
+$FileHash = (Get-FileHash $Path -Algorithm $Algorithm).Hash
 
 function Print() {
     Clear-Host
-    Title
+    Write-Host $Caption -ForegroundColor Cyan
     Write-Host "Calculated hash: " 
-    Write-Host $FileHash.Hash.ToLower()
+    Write-Host $FileHash.ToLower()
     Write-Host ("  ------------  ")
     Write-Host "Source hash: " 
     Write-Host $SourceHash.ToLower()
 }
 
-if ($FileHash.Hash -eq $SourceHash) {
+if ($FileHash.ToLower() -eq $SourceHash.ToLower()) {
     Print
     Write-Host ("+------------+") -ForegroundColor DarkGreen
     Write-Host ("| File valid |") -ForegroundColor DarkGreen
